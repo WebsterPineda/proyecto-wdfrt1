@@ -1,0 +1,93 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react", "oxc", "eslint", "unicorn",
+    "import", "jsx-a11y", "promise"
+  ],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "pedantic": "off",
+    "perf": "warn",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "ignorePatterns": [
+    "dist/**",
+    "coverage/**",
+    "node_modules/**"
+  ],
+  "rules": {
+    "eslint/no-undef": "error",
+    "eslint/no-unused-vars": "error",
+    "eslint/no-debugger": "error",
+    "eslit/no-console": [
+      "warn",
+      {
+        "allow": ["warn", "error"]
+      }
+    ],
+    "eslint/eqeqeq": "error",
+    "eslint/no-var": "error",
+    "eslint/prefer-const": "error",
+    "eslint/no-shadow": "warn",
+    "eslint/no-param-reassign": "warn",
+    "eslint/no-eval": "error",
+    "eslint/no-implied-eval": "error",
+    "eslint/no-new-func": "error",
+    "eslint/no-alert": "warn",
+    "eslint/no-unsafe-finally": "error",
+    "eslint/no-async-promise-executor": "error",
+    "eslint/prefer-promise-reject-errors": "error",
+    "eslint/curly": ["error", "all"],
+
+
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/jsx-key": "error",
+    "react/jsx-no-duplicate-props": "error",
+    "react/jsx-no-undef": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/jsx-no-script-url": "error",
+    "react/no-danger": "error",
+    "react/no-direct-mutation-state": "error",
+    "react/no-array-index-key": "warn",
+    "react/no-unstable-nested-components": "error",
+    "react/iframe-missing-sandbox": "error",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+
+    "import/no-duplicates": "error",
+    "import/no-cycle": "error",
+    "import/no-self-import": "error",
+    "import/first": "error",
+
+    "promise/no-return-wrap": "error",
+    "promise/param-names": "warn",
+    "promise/no-nesting": "warn",
+
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/label-has-associated-control": "error",
+    "jsx-a11y/click-events-have-key-events": "error",
+    "jsx-a11y/no-static-element-interactions": "error",
+    "jsx-a11y/iframe-has-title": "error"
+  },
+  "overrides": [
+    {
+      "files": ["vite.config.js", "scripts/**/*.js"],
+      "env": {
+        "browser": false,
+        "node": true
+      },
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    }
+  ]
+}
