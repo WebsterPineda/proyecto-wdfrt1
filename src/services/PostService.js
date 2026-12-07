@@ -1,0 +1,26 @@
+import {request} from "@/api/HttpClient.js";
+
+const RESOURCE_PATH = "/posts";
+
+/**
+ * Publicación devuelta por JSONPlaceholder.
+ * @typedef {object} Post
+ * @property {number} id - Identificador de la publicación.
+ * @property {number} userId - Identificador del autor.
+ * @property {string} title - Título de la publicación.
+ * @property {string} body - Contenido de la publicación.
+ */
+
+/**
+ * Obtiene todas las publicaciones o las de un usuario.
+ * @param {AbortSignal} [signal] - Señal para cancelar la solicitud.
+ * @param {string} [userId] - Identificador del autor para filtrar el listado.
+ * @returns {Promise<Post[]>} Publicaciones devueltas por la API.
+ */
+export function getPosts(signal, userId) {
+  const path = userId
+    ? `${RESOURCE_PATH}?${new URLSearchParams({userId})}`
+    : RESOURCE_PATH;
+
+  return request(path, {signal}).then(response => response.json());
+}

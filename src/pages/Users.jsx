@@ -1,5 +1,6 @@
 import {LoadingModal} from "@/components/loading-modal/LoadingModal.jsx";
 import {useEffect, useState} from "react";
+import {Link} from "react-router";
 import {getUsers} from "@/services/UserService.js";
 
 export function Users() {
@@ -28,11 +29,12 @@ export function Users() {
           setLoading(false);
         }
       })
-  })
+    return () => controller.abort();
+  }, []);
 
   return (
     <>
-      <header className="mb-3 mb-md-4">
+      <header className="mb-3 mb-md-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h2 className="mb-1">Usuarios</h2>
       </header>
 
@@ -68,7 +70,9 @@ export function Users() {
                   <td>{user.email}</td>
                   <td>{user.company?.name ?? "N/A"}</td>
                   <td className="text-center">
-                    <a href="" className="btn btn-primary">Ver publicaciones</a>
+                    <Link to={`/posts?userId=${user.id}`} className="btn btn-primary">
+                      Ver publicaciones
+                    </Link>
                   </td>
                 </tr>
               ))}
