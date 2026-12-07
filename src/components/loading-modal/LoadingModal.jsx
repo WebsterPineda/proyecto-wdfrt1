@@ -13,10 +13,9 @@ const LoadingModal = ({
 
       {loading && (
         <div className="loading-section-overlay">
-          <div
+          <output
             className="d-flex flex-column align-items-center
                        gap-3 p-4 rounded-4 shadow-lg bg-body"
-            role="status"
             aria-live="polite"
           >
             <div className="spinner-border text-primary" aria-hidden="true"/>
@@ -24,7 +23,7 @@ const LoadingModal = ({
             <span className="fw-medium">
               {message}
             </span>
-          </div>
+          </output>
         </div>
       )}
     </div>

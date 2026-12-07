@@ -5,10 +5,13 @@ import {createPost, getPosts} from "@/services/PostService.js";
 import {getUser, getUsers} from "@/services/UserService.js";
 import {PostForm} from "@/components/post-form/PostForm.jsx";
 
+const EMPTY_POSTS = [];
+const NOOP = () => {};
+
 /**
  * Muestra las publicaciones con el filtro de autor indicado en la URL.
  */
-export function Posts({createdPosts = [], onPostCreated = () => {}}) {
+export function Posts({createdPosts = EMPTY_POSTS, onPostCreated = NOOP}) {
   const [searchParams] = useSearchParams();
   const userId = searchParams.get("userId") || undefined;
   return <PostList key={userId ?? ""} userId={userId} createdPosts={createdPosts} onPostCreated={onPostCreated}/>;
@@ -34,8 +37,8 @@ function PostList({userId, createdPosts, onPostCreated}) {
     setFormOpen(true);
     setUsersLoading(true);
     setUsersError(false);
-    getUsers().then(setUsers).catch(error => {
-      console.error("Failed to load users for post creation", error);
+    getUsers().then(setUsers).catch(requestError => {
+      console.error("Failed to load users for post creation", requestError);
       setUsersError(true);
     }).finally(() => setUsersLoading(false));
   }
@@ -45,10 +48,10 @@ function PostList({userId, createdPosts, onPostCreated}) {
     setSaveError("");
     try {
       const post = await createPost(undefined, payload);
-      onPostCreated({...post, _clientKey: crypto.randomUUID()});
+      onPostCreated({...post, clientKey: crypto.randomUUID()});
       setFormOpen(false);
-    } catch (error) {
-      console.error("Failed to create post", error);
+    } catch (requestError) {
+      console.error("Failed to create post", requestError);
       setSaveError("No pudimos crear la publicación. Tus cambios siguen en el formulario. Intenta de nuevo.");
     } finally {
       setSaving(false);
@@ -61,7 +64,9 @@ function PostList({userId, createdPosts, onPostCreated}) {
 
     async function loadAuthors(ids) {
       const results = await Promise.allSettled(ids.map(id => getUser(signal, id)));
-      if (signal.aborted) return;
+      if (signal.aborted) {
+        return;
+      }
 
       const names = {};
       for (const result of results) {
@@ -73,20 +78,31 @@ function PostList({userId, createdPosts, onPostCreated}) {
       setAuthorNames(names);
     }
 
-    if (userId) void loadAuthors([userId]);
+    if (userId) {
+      void loadAuthors([userId]);
+    }
 
     getPosts(signal, userId)
       .then(data => {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          return data;
+        }
 
         setPosts(data);
-        if (!userId) void loadAuthors([...new Set(data.map(post => post.userId))]);
+        if (!userId) {
+          void loadAuthors([...new Set(data.map(post => post.userId))]);
+        }
+        return data;
       })
       .catch(() => {
-        if (!signal.aborted) setError(true);
+        if (!signal.aborted) {
+          setError(true);
+        }
       })
       .finally(() => {
-        if (!signal.aborted) setLoading(false);
+        if (!signal.aborted) {
+          setLoading(false);
+        }
       });
 
     return () => controller.abort();
@@ -108,7 +124,7 @@ function PostList({userId, createdPosts, onPostCreated}) {
         </div>
         <button type="button" className="btn btn-primary" onClick={openForm}>Crear publicación</button>
       </header>
-      {formOpen && (usersLoading ? <p role="status">Cargando autores...</p> : usersError ? <div className="alert alert-danger" role="alert">No pudimos cargar los autores. <button className="btn btn-link" onClick={openForm}>Intenta de nuevo</button></div> : <PostForm initialValues={{title: "", body: "", userId: users.some(user => String(user.id) === userId) ? userId : ""}} users={users} onSubmit={submitPost} onCancel={() => setFormOpen(false)} submitting={saving} submitError={saveError}/>) }
+      {formOpen && (usersLoading ? <output>Cargando autores...</output> : usersError ? <div className="alert alert-danger" role="alert">No pudimos cargar los autores. <button className="btn btn-link" onClick={openForm}>Intenta de nuevo</button></div> : <PostForm initialValues={{title: "", body: "", userId: users.some(user => String(user.id) === userId) ? userId : ""}} users={users} onSubmit={submitPost} onCancel={() => setFormOpen(false)} submitting={saving} submitError={saveError}/>) }
 
       <LoadingModal loading={loading} message="Cargando publicaciones...">
         <div className="d-grid gap-3 py-2" style={{minHeight: loading ? "10rem" : undefined}}>
@@ -120,8 +136,8 @@ function PostList({userId, createdPosts, onPostCreated}) {
           {!loading && !error && posts.length === 0 && (
             <p className="text-body-secondary mb-0">No se encontraron publicaciones.</p>
           )}
-          {[...createdPosts.filter(post => !userId || String(post.userId) === String(userId)), ...posts].map((post, index) => (
-            <article key={post._clientKey ?? `server-${post.id}-${index}`} className="card">
+          {[...createdPosts.filter(post => !userId || String(post.userId) === String(userId)), ...posts].map(post => (
+            <article key={post.clientKey ?? `server-${post.id}`} className="card">
               <div className="card-body">
                 <h2 className="h5 card-title text-break">{post.title}</h2>
                 <p className="small text-body-secondary">

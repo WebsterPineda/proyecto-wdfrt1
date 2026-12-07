@@ -20,7 +20,9 @@ export function PostForm({initialValues, users, onSubmit, onCancel, submitting, 
       userId: users.some(user => user.id === userId) ? "" : "Selecciona un autor válido.",
     };
     setErrors(nextErrors);
-    if (Object.values(nextErrors).some(Boolean)) return;
+    if (Object.values(nextErrors).some(Boolean)) {
+      return;
+    }
     onSubmit({title, body, userId});
   }
 

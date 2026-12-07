@@ -26,7 +26,7 @@
     "eslint/no-undef": "error",
     "eslint/no-unused-vars": "error",
     "eslint/no-debugger": "error",
-    "eslit/no-console": [
+    "eslint/no-console": [
       "warn",
       {
         "allow": ["warn", "error"]
@@ -45,6 +45,7 @@
     "eslint/no-async-promise-executor": "error",
     "eslint/prefer-promise-reject-errors": "error",
     "eslint/curly": ["error", "all"],
+    "import/no-unassigned-import": ["warn", {"allow": ["**/*.css"]}],
 
 
     "react/rules-of-hooks": "error",

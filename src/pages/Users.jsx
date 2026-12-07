@@ -17,6 +17,7 @@ export function Users() {
         if (!controller.signal.aborted) {
           setUsers(data);
         }
+        return data;
       })
       .catch(err => {
         if (!controller.signal.aborted) {
