@@ -1,27 +1,59 @@
 import {useEffect, useState} from "react";
 import {Link, useSearchParams} from "react-router";
 import {LoadingModal} from "@/components/loading-modal/LoadingModal.jsx";
-import {getPosts} from "@/services/PostService.js";
-import {getUser} from "@/services/UserService.js";
+import {createPost, getPosts} from "@/services/PostService.js";
+import {getUser, getUsers} from "@/services/UserService.js";
+import {PostForm} from "@/components/post-form/PostForm.jsx";
 
 /**
  * Muestra las publicaciones con el filtro de autor indicado en la URL.
  */
-export function Posts() {
+export function Posts({createdPosts = [], onPostCreated = () => {}}) {
   const [searchParams] = useSearchParams();
   const userId = searchParams.get("userId") || undefined;
-  return <PostList key={userId ?? ""} userId={userId}/>;
+  return <PostList key={userId ?? ""} userId={userId} createdPosts={createdPosts} onPostCreated={onPostCreated}/>;
 }
 
 /**
  * Carga y muestra las publicaciones y los nombres de sus autores.
  * @param {{userId?: string}} props - Filtro opcional del listado.
  */
-function PostList({userId}) {
+function PostList({userId, createdPosts, onPostCreated}) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [authorNames, setAuthorNames] = useState({});
+  const [formOpen, setFormOpen] = useState(false);
+  const [users, setUsers] = useState([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [usersError, setUsersError] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+
+  function openForm() {
+    setFormOpen(true);
+    setUsersLoading(true);
+    setUsersError(false);
+    getUsers().then(setUsers).catch(error => {
+      console.error("Failed to load users for post creation", error);
+      setUsersError(true);
+    }).finally(() => setUsersLoading(false));
+  }
+
+  async function submitPost(payload) {
+    setSaving(true);
+    setSaveError("");
+    try {
+      const post = await createPost(undefined, payload);
+      onPostCreated({...post, _clientKey: crypto.randomUUID()});
+      setFormOpen(false);
+    } catch (error) {
+      console.error("Failed to create post", error);
+      setSaveError("No pudimos crear la publicación. Tus cambios siguen en el formulario. Intenta de nuevo.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -74,8 +106,9 @@ function PostList({userId}) {
             {userId && <Link to="/posts">Todas las publicaciones</Link>}
           </nav>
         </div>
-        <button type="button" className="btn btn-primary" disabled>Crear publicación</button>
+        <button type="button" className="btn btn-primary" onClick={openForm}>Crear publicación</button>
       </header>
+      {formOpen && (usersLoading ? <p role="status">Cargando autores...</p> : usersError ? <div className="alert alert-danger" role="alert">No pudimos cargar los autores. <button className="btn btn-link" onClick={openForm}>Intenta de nuevo</button></div> : <PostForm initialValues={{title: "", body: "", userId: users.some(user => String(user.id) === userId) ? userId : ""}} users={users} onSubmit={submitPost} onCancel={() => setFormOpen(false)} submitting={saving} submitError={saveError}/>) }
 
       <LoadingModal loading={loading} message="Cargando publicaciones...">
         <div className="d-grid gap-3 py-2" style={{minHeight: loading ? "10rem" : undefined}}>
@@ -87,8 +120,8 @@ function PostList({userId}) {
           {!loading && !error && posts.length === 0 && (
             <p className="text-body-secondary mb-0">No se encontraron publicaciones.</p>
           )}
-          {posts.map(post => (
-            <article key={post.id} className="card">
+          {[...createdPosts.filter(post => !userId || String(post.userId) === String(userId)), ...posts].map((post, index) => (
+            <article key={post._clientKey ?? `server-${post.id}-${index}`} className="card">
               <div className="card-body">
                 <h2 className="h5 card-title text-break">{post.title}</h2>
                 <p className="small text-body-secondary">

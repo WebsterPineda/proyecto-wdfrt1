@@ -24,3 +24,13 @@ export function getPosts(signal, userId) {
 
   return request(path, {signal}).then(response => response.json());
 }
+
+/** Creates a post. JSONPlaceholder returns a simulated result without persisting it. */
+export function createPost(signal, post) {
+  return request(RESOURCE_PATH, {
+    method: "POST",
+    headers: {"Content-Type": "application/json; charset=UTF-8"},
+    body: JSON.stringify(post),
+    signal,
+  }).then(response => response.json());
+}
