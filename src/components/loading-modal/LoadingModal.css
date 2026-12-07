@@ -1,0 +1,23 @@
+.loading-section {
+  min-height: 200px;
+  isolation: isolate;
+}
+
+.loading-section-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: rgb(0, 0, 0, 15%);
+  backdrop-filter: blur(5px);
+  border-radius: inherit;
+}
+
+.loading-section-overlay .spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
