@@ -1,16 +1,49 @@
-# React + Vite
+# Proyecto Kodigo
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+¡Te damos la bienvenida a **Proyecto Kodigo**! Esta aplicación fue creada como parte del bootcamp WDFRT1 de Kodigo para practicar el desarrollo con React y trabajar con datos de una API.
 
-Currently, two official plugins are available:
+## Demo en vivo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Puedes visitar la aplicación aquí: [https://proyecto-wdfrt1.vercel.app/](https://proyecto-wdfrt1.vercel.app/)
 
-## React Compiler
+## ¿Qué puedes hacer?
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Consultar una lista de usuarios y sus datos de contacto.
+- Ver todas las publicaciones o filtrarlas por usuario.
+- Crear, editar y eliminar publicaciones.
 
-## Expanding the Oxlint configuration
+La aplicación usa [JSONPlaceholder](https://jsonplaceholder.typicode.com/) como API de práctica. Sus operaciones de creación, edición y eliminación son simuladas: los cambios no se guardan de forma permanente en el servicio.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Tecnologías
+
+- React
+- Vite
+- React Router
+- Bootstrap
+- JSONPlaceholder
+
+## Ejecutar el proyecto localmente
+
+Necesitas tener [Node.js](https://nodejs.org/) y npm instalados.
+
+1. Clona este repositorio y entra en la carpeta del proyecto.
+2. Instala las dependencias:
+
+   ```bash
+   npm install
+   ```
+
+3. Inicia el servidor de desarrollo:
+
+   ```bash
+   npm run dev
+   ```
+
+4. Abre en el navegador la dirección local que muestre la terminal.
+
+## Comandos disponibles
+
+- `npm run dev`: inicia el servidor de desarrollo.
+- `npm run build`: genera la versión de producción en `dist/`.
+- `npm run preview`: sirve localmente la compilación de producción.
+- `npm run lint`: revisa el código con Oxlint.
