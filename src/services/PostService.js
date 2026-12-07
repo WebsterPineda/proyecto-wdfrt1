@@ -44,3 +44,11 @@ export function updatePost(signal, id, post) {
     signal,
   }).then(response => response.json());
 }
+
+/** Deletes a post. JSONPlaceholder returns a simulated result without persisting it. */
+export function deletePost(signal, id) {
+  return request(`${RESOURCE_PATH}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    signal,
+  });
+}

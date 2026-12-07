@@ -1,0 +1,28 @@
+.confirmation-modal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.confirmation-modal::backdrop {
+  background: rgb(0 0 0 / 35%);
+  backdrop-filter: blur(5px);
+}
+
+.confirmation-modal__content {
+  border: 0;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 28%), 0 1rem 3rem rgb(0 0 0 / 50%), 0 0 2.5rem rgb(255 255 255 / 24%) !important;
+}
+
+.confirmation-modal__content .modal-header,
+.confirmation-modal__content .modal-footer {
+  border: 0;
+}

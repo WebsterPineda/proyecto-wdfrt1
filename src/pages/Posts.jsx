@@ -1,9 +1,10 @@
 import {useEffect, useState} from "react";
 import {Link, useSearchParams} from "react-router";
 import {LoadingModal} from "@/components/loading-modal/LoadingModal.jsx";
-import {createPost, getPosts, updatePost} from "@/services/PostService.js";
+import {createPost, deletePost, getPosts, updatePost} from "@/services/PostService.js";
 import {getUser, getUsers} from "@/services/UserService.js";
 import {PostForm} from "@/components/post-form/PostForm.jsx";
+import {ConfirmationModal} from "@/components/confirmation-modal/ConfirmationModal.jsx";
 
 const EMPTY_POSTS = [];
 const NOOP = () => {};
@@ -11,17 +12,17 @@ const NOOP = () => {};
 /**
  * Muestra las publicaciones con el filtro de autor indicado en la URL.
  */
-export function Posts({createdPosts = EMPTY_POSTS, onPostCreated = NOOP, onPostUpdated = NOOP}) {
+export function Posts({createdPosts = EMPTY_POSTS, deletedPostKeys = EMPTY_POSTS, onPostCreated = NOOP, onPostUpdated = NOOP, onPostDeleted = NOOP}) {
   const [searchParams] = useSearchParams();
   const userId = searchParams.get("userId") || undefined;
-  return <PostList key={userId ?? ""} userId={userId} createdPosts={createdPosts} onPostCreated={onPostCreated} onPostUpdated={onPostUpdated}/>;
+  return <PostList key={userId ?? ""} userId={userId} createdPosts={createdPosts} deletedPostKeys={deletedPostKeys} onPostCreated={onPostCreated} onPostUpdated={onPostUpdated} onPostDeleted={onPostDeleted}/>;
 }
 
 /**
  * Carga y muestra las publicaciones y los nombres de sus autores.
  * @param {{userId?: string}} props - Filtro opcional del listado.
  */
-function PostList({userId, createdPosts, onPostCreated, onPostUpdated}) {
+function PostList({userId, createdPosts, deletedPostKeys, onPostCreated, onPostUpdated, onPostDeleted}) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -35,6 +36,8 @@ function PostList({userId, createdPosts, onPostCreated, onPostUpdated}) {
   const [editingPost, setEditingPost] = useState(null);
   const [editError, setEditError] = useState("");
   const [editSaving, setEditSaving] = useState(false);
+  const [deletingPost, setDeletingPost] = useState(null);
+  const deleteSaving = Boolean(deletingPost);
 
   async function submitEdit(payload) {
     setEditSaving(true);
@@ -147,6 +150,11 @@ function PostList({userId, createdPosts, onPostCreated, onPostUpdated}) {
       </header>
       {formOpen && (usersLoading ? <output>Cargando autores...</output> : usersError ? <div className="alert alert-danger" role="alert">No pudimos cargar los autores. <button className="btn btn-link" onClick={openForm}>Intenta de nuevo</button></div> : <PostForm initialValues={{title: "", body: "", userId: users.some(user => String(user.id) === userId) ? userId : ""}} users={users} onSubmit={submitPost} onCancel={() => setFormOpen(false)} submitting={saving} submitError={saveError}/>) }
       <output className="visually-hidden" aria-live="polite"></output>
+      {deletingPost && <ConfirmationModal title="Eliminar publicación" message={`¿Seguro que quieres eliminar “${deletingPost.title}”?`} confirmLabel="Eliminar" confirmingLabel="Eliminando..." onCancel={() => setDeletingPost(null)} onConfirm={() => deletingPost.clientKey ? Promise.resolve() : deletePost(undefined, deletingPost.id)} onConfirmed={() => {
+        onPostDeleted(deletingPost.clientKey ?? `server-${deletingPost.id}`);
+        setDeletingPost(null);
+        setPosts(current => current.filter(item => item.id !== deletingPost.id));
+      }}/>}
 
       <LoadingModal loading={loading} message="Cargando publicaciones...">
         <div className="d-grid gap-3 py-2" style={{minHeight: loading ? "10rem" : undefined}}>
@@ -155,10 +163,10 @@ function PostList({userId, createdPosts, onPostCreated, onPostUpdated}) {
               No fue posible cargar el listado de publicaciones.
             </p>
           )}
-          {!loading && !error && posts.length === 0 && (
+          {!loading && !error && posts.filter(post => !deletedPostKeys.includes(`server-${post.id}`)).length === 0 && createdPosts.filter(post => (!userId || String(post.userId) === String(userId)) && !deletedPostKeys.includes(post.clientKey)).length === 0 && (
             <p className="text-body-secondary mb-0">No se encontraron publicaciones.</p>
           )}
-          {[...createdPosts.filter(post => !userId || String(post.userId) === String(userId)), ...posts].map(post => (
+          {[...createdPosts.filter(post => (!userId || String(post.userId) === String(userId)) && !deletedPostKeys.includes(post.clientKey)), ...posts.filter(post => !deletedPostKeys.includes(`server-${post.id}`))].map(post => (
             <article key={post.clientKey ?? `server-${post.id}`} className="card">
               <div className="card-body">
                 {editingPost?.id === post.id && <PostForm editing authorName={authorNames[post.userId]} initialValues={{title: post.title, body: post.body}} onSubmit={submitEdit} onCancel={() => setEditingPost(null)} submitting={editSaving} submitError={editError}/>}
@@ -172,7 +180,7 @@ function PostList({userId, createdPosts, onPostCreated, onPostUpdated}) {
               </div>
               <div className="card-footer d-flex flex-wrap gap-2">
                 <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => { setEditError(""); setEditingPost(post); }} disabled={Boolean(editingPost) || formOpen}>Editar</button>
-                <button type="button" className="btn btn-outline-danger btn-sm" disabled>Eliminar</button>
+                <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => setDeletingPost(post)} disabled={Boolean(editingPost) || formOpen || deleteSaving}>Eliminar</button>
               </div>
             </article>
           ))}
