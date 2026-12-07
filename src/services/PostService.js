@@ -34,3 +34,13 @@ export function createPost(signal, post) {
     signal,
   }).then(response => response.json());
 }
+
+/** Updates the editable fields of a post. */
+export function updatePost(signal, id, post) {
+  return request(`${RESOURCE_PATH}/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    headers: {"Content-Type": "application/json; charset=UTF-8"},
+    body: JSON.stringify(post),
+    signal,
+  }).then(response => response.json());
+}

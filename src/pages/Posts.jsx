@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {Link, useSearchParams} from "react-router";
 import {LoadingModal} from "@/components/loading-modal/LoadingModal.jsx";
-import {createPost, getPosts} from "@/services/PostService.js";
+import {createPost, getPosts, updatePost} from "@/services/PostService.js";
 import {getUser, getUsers} from "@/services/UserService.js";
 import {PostForm} from "@/components/post-form/PostForm.jsx";
 
@@ -11,17 +11,17 @@ const NOOP = () => {};
 /**
  * Muestra las publicaciones con el filtro de autor indicado en la URL.
  */
-export function Posts({createdPosts = EMPTY_POSTS, onPostCreated = NOOP}) {
+export function Posts({createdPosts = EMPTY_POSTS, onPostCreated = NOOP, onPostUpdated = NOOP}) {
   const [searchParams] = useSearchParams();
   const userId = searchParams.get("userId") || undefined;
-  return <PostList key={userId ?? ""} userId={userId} createdPosts={createdPosts} onPostCreated={onPostCreated}/>;
+  return <PostList key={userId ?? ""} userId={userId} createdPosts={createdPosts} onPostCreated={onPostCreated} onPostUpdated={onPostUpdated}/>;
 }
 
 /**
  * Carga y muestra las publicaciones y los nombres de sus autores.
  * @param {{userId?: string}} props - Filtro opcional del listado.
  */
-function PostList({userId, createdPosts, onPostCreated}) {
+function PostList({userId, createdPosts, onPostCreated, onPostUpdated}) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -32,6 +32,27 @@ function PostList({userId, createdPosts, onPostCreated}) {
   const [usersError, setUsersError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [editingPost, setEditingPost] = useState(null);
+  const [editError, setEditError] = useState("");
+  const [editSaving, setEditSaving] = useState(false);
+
+  async function submitEdit(payload) {
+    setEditSaving(true);
+    setEditError("");
+    try {
+      const updated = editingPost.clientKey
+        ? {...editingPost, ...payload}
+        : {...editingPost, ...(await updatePost(undefined, editingPost.id, payload))};
+      onPostUpdated(updated);
+      setPosts(current => current.map(post => post.id === updated.id ? {...post, ...updated} : post));
+      setEditingPost(null);
+    } catch (requestError) {
+      console.error("Failed to update post", requestError);
+      setEditError("No pudimos guardar los cambios. Intenta de nuevo.");
+    } finally {
+      setEditSaving(false);
+    }
+  }
 
   function openForm() {
     setFormOpen(true);
@@ -122,9 +143,10 @@ function PostList({userId, createdPosts, onPostCreated}) {
             {userId && <Link to="/posts">Todas las publicaciones</Link>}
           </nav>
         </div>
-        <button type="button" className="btn btn-primary" onClick={openForm}>Crear publicación</button>
+        <button type="button" className="btn btn-primary" onClick={openForm} disabled={Boolean(editingPost)}>Crear publicación</button>
       </header>
       {formOpen && (usersLoading ? <output>Cargando autores...</output> : usersError ? <div className="alert alert-danger" role="alert">No pudimos cargar los autores. <button className="btn btn-link" onClick={openForm}>Intenta de nuevo</button></div> : <PostForm initialValues={{title: "", body: "", userId: users.some(user => String(user.id) === userId) ? userId : ""}} users={users} onSubmit={submitPost} onCancel={() => setFormOpen(false)} submitting={saving} submitError={saveError}/>) }
+      <output className="visually-hidden" aria-live="polite"></output>
 
       <LoadingModal loading={loading} message="Cargando publicaciones...">
         <div className="d-grid gap-3 py-2" style={{minHeight: loading ? "10rem" : undefined}}>
@@ -139,14 +161,17 @@ function PostList({userId, createdPosts, onPostCreated}) {
           {[...createdPosts.filter(post => !userId || String(post.userId) === String(userId)), ...posts].map(post => (
             <article key={post.clientKey ?? `server-${post.id}`} className="card">
               <div className="card-body">
+                {editingPost?.id === post.id && <PostForm editing authorName={authorNames[post.userId]} initialValues={{title: post.title, body: post.body}} onSubmit={submitEdit} onCancel={() => setEditingPost(null)} submitting={editSaving} submitError={editError}/>}
+                {editingPost?.id !== post.id && <>
                 <h2 className="h5 card-title text-break">{post.title}</h2>
                 <p className="small text-body-secondary">
                   {authorNames[post.userId] ?? "Autor sin identificar"}
                 </p>
                 <p className="card-text text-break" style={{whiteSpace: "pre-line"}}>{post.body}</p>
+                </>}
               </div>
               <div className="card-footer d-flex flex-wrap gap-2">
-                <button type="button" className="btn btn-outline-primary btn-sm" disabled>Editar</button>
+                <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => { setEditError(""); setEditingPost(post); }} disabled={Boolean(editingPost) || formOpen}>Editar</button>
                 <button type="button" className="btn btn-outline-danger btn-sm" disabled>Eliminar</button>
               </div>
             </article>
